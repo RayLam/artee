@@ -29,6 +29,41 @@
         outline: none;
         box-shadow: 0 4px 10px rgba(0,0,0,0.5);
       }
+      #overlay-controls {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        z-index: 9999;
+        display: grid;
+        gap: 8px;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(0,0,0,0.72);
+        touch-action: manipulation;
+      }
+      .move-grid,
+      .scale-row {
+        display: grid;
+        grid-template-columns: repeat(3, 44px);
+        gap: 6px;
+      }
+      #overlay-controls button {
+        min-width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,0.6);
+        border-radius: 6px;
+        background: #fff;
+        color: #111;
+        font-size: 20px;
+        font-weight: 700;
+        touch-action: manipulation;
+      }
+      #overlay-controls .reset-control {
+        grid-column: 1 / -1;
+        height: 36px;
+        font-size: 14px;
+      }
       #preview-modal {
         display: none;
         position: fixed;
@@ -73,6 +108,22 @@
   </head>
   <body>
     <button id="snap-btn" aria-label="Take Photo"></button>
+    <div id="overlay-controls" role="group" aria-label="Overlay positioning controls">
+      <div class="move-grid">
+        <span></span>
+        <button type="button" data-adjust="up" aria-label="Move overlay up" title="Move up">↑</button>
+        <span></span>
+        <button type="button" data-adjust="left" aria-label="Move overlay left" title="Move left">←</button>
+        <button type="button" data-adjust="down" aria-label="Move overlay down" title="Move down">↓</button>
+        <button type="button" data-adjust="right" aria-label="Move overlay right" title="Move right">→</button>
+      </div>
+      <div class="scale-row">
+        <button type="button" data-adjust="smaller" aria-label="Shrink overlay" title="Shrink">−</button>
+        <button type="button" data-adjust="rotate" aria-label="Rotate overlay 90 degrees" title="Rotate 90 degrees">↻</button>
+        <button type="button" data-adjust="larger" aria-label="Enlarge overlay" title="Enlarge">+</button>
+      </div>
+      <button type="button" class="reset-control" data-adjust="reset">Reset</button>
+    </div>
 
     <div id="preview-modal">
       <img id="preview-img" alt="Captured WebAR Snap" />
@@ -96,14 +147,13 @@
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
       <a-entity id="target" mindar-image-target="targetIndex: 0">
-        <!-- SINGLE LEFT OVERLAY: Rotated -90deg to align vertically alongside the shirt -->
         <a-plane 
           id="plane"
           src="#overlay" 
-          position="-1.2 0 0" 
-          height="1.2" 
-          width="1.2" 
-          rotation="0 0 -90"
+          position="0.9 0 0.01"
+          height="0.64"
+          width="0.4"
+          rotation="0 0 90"
           visible="false"
           material="transparent: true; alphaTest: 0.1;">
         </a-plane>
@@ -126,6 +176,48 @@
       });
 
       document.querySelector("#target").setAttribute("ar-tracker", "");
+
+      const overlayPlane = document.querySelector("#plane");
+      const defaultOverlayTransform = {
+        position: { x: 0.9, y: 0, z: 0.01 },
+        rotation: { x: 0, y: 0, z: 90 },
+        scale: { x: 1, y: 1, z: 1 },
+      };
+
+      document.querySelector("#overlay-controls").addEventListener("click", (event) => {
+        const action = event.target.closest("[data-adjust]")?.dataset.adjust;
+        if (!action) return;
+
+        const position = overlayPlane.getAttribute("position");
+        const rotation = overlayPlane.getAttribute("rotation");
+        const scale = overlayPlane.getAttribute("scale");
+        const moveStep = 0.1;
+
+        if (action === "up") position.y += moveStep;
+        if (action === "down") position.y -= moveStep;
+        if (action === "left") position.x -= moveStep;
+        if (action === "right") position.x += moveStep;
+        if (action === "rotate") rotation.z = (rotation.z + 90) % 360;
+        if (action === "smaller") {
+          scale.x = Math.max(0.2, scale.x * 0.9);
+          scale.y = Math.max(0.2, scale.y * 0.9);
+        }
+        if (action === "larger") {
+          scale.x = Math.min(3, scale.x * 1.1);
+          scale.y = Math.min(3, scale.y * 1.1);
+        }
+
+        if (action === "reset") {
+          overlayPlane.setAttribute("position", defaultOverlayTransform.position);
+          overlayPlane.setAttribute("rotation", defaultOverlayTransform.rotation);
+          overlayPlane.setAttribute("scale", defaultOverlayTransform.scale);
+          return;
+        }
+
+        overlayPlane.setAttribute("position", position);
+        overlayPlane.setAttribute("rotation", rotation);
+        overlayPlane.setAttribute("scale", scale);
+      });
 
       const snapBtn = document.querySelector("#snap-btn");
       const modal = document.querySelector("#preview-modal");
