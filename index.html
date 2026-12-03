@@ -191,10 +191,17 @@
       document.querySelector("#target").setAttribute("ar-tracker", "");
 
       const overlayPlane = document.querySelector("#plane");
+      const backgroundPlane = document.querySelector("#background-plane");
       const defaultOverlayTransform = {
         position: { x: 0, y: 0, z: 0.01 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 },
+      };
+      const syncBackgroundTransform = () => {
+        const position = overlayPlane.getAttribute("position");
+        backgroundPlane.setAttribute("position", { x: position.x, y: position.y, z: 0 });
+        backgroundPlane.setAttribute("rotation", overlayPlane.getAttribute("rotation"));
+        backgroundPlane.setAttribute("scale", overlayPlane.getAttribute("scale"));
       };
 
       document.querySelector("#overlay-controls").addEventListener("click", (event) => {
@@ -224,12 +231,14 @@
           overlayPlane.setAttribute("position", defaultOverlayTransform.position);
           overlayPlane.setAttribute("rotation", defaultOverlayTransform.rotation);
           overlayPlane.setAttribute("scale", defaultOverlayTransform.scale);
+          syncBackgroundTransform();
           return;
         }
 
         overlayPlane.setAttribute("position", position);
         overlayPlane.setAttribute("rotation", rotation);
         overlayPlane.setAttribute("scale", scale);
+        syncBackgroundTransform();
       });
 
       const snapBtn = document.querySelector("#snap-btn");
