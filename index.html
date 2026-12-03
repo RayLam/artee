@@ -141,7 +141,7 @@
       device-orientation-permission-ui="enabled: false">
       
       <a-assets>
-        <img id="overlay" src="./assets/asset.jpg?v=106" crossorigin="anonymous" />
+        <img id="overlay" src="./assets/overlay.png?v=108" crossorigin="anonymous" />
       </a-assets>
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -151,9 +151,9 @@
           id="plane"
           src="#overlay" 
           position="0 0 0.01"
-          height="0.64"
-          width="0.4"
-          rotation="0 0 90"
+          height="0.4"
+          width="0.56"
+          rotation="0 0 0"
           visible="false"
           material="transparent: true; alphaTest: 0.1;">
         </a-plane>
@@ -180,7 +180,7 @@
       const overlayPlane = document.querySelector("#plane");
       const defaultOverlayTransform = {
         position: { x: 0, y: 0, z: 0.01 },
-        rotation: { x: 0, y: 0, z: 90 },
+        rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 },
       };
 
