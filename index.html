@@ -142,7 +142,7 @@
       
       <a-assets>
         <img id="overlay" src="./assets/overlay.png?v=108" crossorigin="anonymous" />
-        <img id="overlay-background" src="./assets/assetold.jpg?v=110" crossorigin="anonymous" />
+        <img id="overlay-background" src="./assets/assetold.jpg?v=111" crossorigin="anonymous" />
       </a-assets>
 
       <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -151,22 +151,22 @@
         <a-plane
           id="background-plane"
           src="#overlay-background"
-          position="0 0 -0.05"
-          height="0.825"
-          width="1.1"
+          position="0 -0.48 -0.10"
+          height="0.55"
+          width="1.10"
           rotation="0 0 0"
           visible="false"
-          material="transparent: false; side: double; depthTest: true;">
+          material="transparent: false; side: double; depthTest: true; depthWrite: false; renderOrder: 0;">
         </a-plane>
         <a-plane 
           id="plane"
           src="#overlay" 
-          position="0 0 0.02"
-          height="0.6"
+          position="0 0.22 0.02"
+          height="0.60"
           width="0.84"
           rotation="0 0 0"
           visible="false"
-          material="transparent: true; alphaTest: 0.1; side: double; depthTest: true;">
+          material="transparent: true; alphaTest: 0.1; side: double; depthTest: true; depthWrite: false; renderOrder: 1;">
         </a-plane>
       </a-entity>
     </a-scene>
@@ -193,7 +193,7 @@
 
       const overlayPlane = document.querySelector("#plane");
       const defaultOverlayTransform = {
-        position: { x: 0, y: 0, z: 0.02 },
+        position: { x: 0, y: 0.22, z: 0.02 },
         rotation: { x: 0, y: 0, z: 0 },
         scale: { x: 1, y: 1, z: 1 },
       };
